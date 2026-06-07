@@ -21,24 +21,25 @@ jobs:
   generate-briefing:
     if: github.event.inputs.action == 'generate' || github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    env:
+      ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: true
     
     steps:
     - name: 检出代码
-      uses: actions/checkout@v4
-      with:
-        persist-credentials: true
+      uses: actions/checkout@v3
       
     - name: 设置 Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v4
       with:
         python-version: '3.12'
         
     - name: 安装依赖
-      run: |
-        pip install requests beautifulsoup4 --break-system-packages
+      run: pip install requests beautifulsoup4
         
     - name: 生成简报草稿
-      run: python scripts/generate_briefing.py
+      run: |
+        cd scripts
+        python generate_briefing.py
       continue-on-error: true
         
     - name: 提交草稿
@@ -53,20 +54,22 @@ jobs:
   publish-briefing:
     if: github.event.inputs.action == 'publish'
     runs-on: ubuntu-latest
+    env:
+      ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: true
     
     steps:
     - name: 检出代码
-      uses: actions/checkout@v4
-      with:
-        persist-credentials: true
+      uses: actions/checkout@v3
       
     - name: 设置 Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v4
       with:
         python-version: '3.12'
         
     - name: 发布简报
-      run: python scripts/publish.py
+      run: |
+        cd scripts
+        python publish.py
       continue-on-error: true
         
     - name: 提交发布
