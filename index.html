@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>每日农文旅行业新闻简报</title>
+    <meta name="description" content="每日精选农文旅行业热点新闻，覆盖政策、项目、活动、创新、品牌、非遗、数据等八大维度">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <h1>每日农文旅行业新闻简报</h1>
+            <p class="subtitle">聚焦乡村振兴 · 文旅融合 · 农业现代化</p>
+            <nav class="main-nav">
+                <a href="index.html">首页</a>
+                <a href="archive.html">历史简报</a>
+                <a href="about.html">关于</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- 欢迎区域 -->
+        <section class="hero">
+            <h2>欢迎访问每日农文旅简报</h2>
+            <p>每天 21:00 自动采集当日农文旅行业热点新闻，经审阅后发布</p>
+            <p style="font-size: 0.9rem; color: var(--text-light); margin-top: 10px;">
+                覆盖政策、项目建设、区域动态、业态创新、农产品品牌、非遗文化、市场数据、综合资讯八大维度
+            </p>
+        </section>
+
+        <!-- 最新简报 -->
+        <section class="latest-briefing">
+            <h3>📰 最新简报</h3>
+            <p class="date" id="latest-date">加载中...</p>
+            <a href="#" class="btn-large" id="latest-link">阅读今日简报</a>
+        </section>
+
+        <!-- 分类导航 -->
+        <section style="margin-bottom: 30px;">
+            <h3 style="text-align: center; margin-bottom: 20px; color: var(--primary-dark);">简报分类</h3>
+            <div class="category-nav">
+                <a href="#policy">📋 政策类</a>
+                <a href="#project">🏗️ 项目建设</a>
+                <a href="#activity">🎉 区域动态</a>
+                <a href="#innovation">💡 业态创新</a>
+                <a href="#brand">🏷️ 农产品品牌</a>
+                <a href="#heritage">🏛️ 非遗文化</a>
+                <a href="#market">📊 市场数据</a>
+                <a href="#general">📰 综合资讯</a>
+            </div>
+        </section>
+
+        <!-- 简报统计 -->
+        <section style="background: var(--bg-card); padding: 24px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 30px;">
+            <h3 style="margin-bottom: 16px; color: var(--primary-dark);">📈 简报统计</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px;">
+                <div style="text-align: center; padding: 16px; background: var(--bg); border-radius: var(--radius-sm);">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--primary);" id="total-count">-</div>
+                    <div style="color: var(--text-light); font-size: 0.9rem;">已发布期数</div>
+                </div>
+                <div style="text-align: center; padding: 16px; background: var(--bg); border-radius: var(--radius-sm);">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--primary);" id="latest-date-stat">-</div>
+                    <div style="color: var(--text-light); font-size: 0.9rem;">最新发布</div>
+                </div>
+                <div style="text-align: center; padding: 16px; background: var(--bg); border-radius: var(--radius-sm);">
+                    <div style="font-size: 2rem; font-weight: 700; color: var(--primary);">8</div>
+                    <div style="color: var(--text-light); font-size: 0.9rem;">覆盖维度</div>
+                </div>
+            </div>
+        </section>
+
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>每日农文旅行业新闻简报 | 每日更新</p>
+            <p class="copyright">© 2024 农文旅观察</p>
+        </div>
+    </footer>
+
+    <script>
+        // 动态加载最新简报信息
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取已发布简报列表
+            fetch('published/')
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const links = doc.querySelectorAll('a');
+                    
+                    let latestDate = null;
+                    let count = 0;
+                    
+                    links.forEach(link => {
+                        const href = link.getAttribute('href');
+                        if (href && href.match(/briefing_\d{4}-\d{2}-\d{2}\.html/)) {
+                            count++;
+                            const date = href.match(/briefing_(\d{4}-\d{2}-\d{2})/)[1];
+                            if (!latestDate || date > latestDate) {
+                                latestDate = date;
+                            }
+                        }
+                    });
+                    
+                    if (latestDate) {
+                        document.getElementById('latest-date').textContent = latestDate;
+                        document.getElementById('latest-date-stat').textContent = latestDate;
+                        document.getElementById('latest-link').href = `published/briefing_${latestDate}.html`;
+                    } else {
+                        document.getElementById('latest-date').textContent = '暂无简报';
+                        document.getElementById('latest-link').style.display = 'none';
+                    }
+                    
+                    document.getElementById('total-count').textContent = count;
+                })
+                .catch(() => {
+                    document.getElementById('latest-date').textContent = '请查看历史简报';
+                    document.getElementById('latest-link').href = 'archive.html';
+                });
+        });
+    </script>
+</body>
+</html>

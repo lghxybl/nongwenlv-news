@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>历史简报 - 每日农文旅行业新闻简报</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <h1>每日农文旅行业新闻简报</h1>
+            <p class="subtitle">聚焦乡村振兴 · 文旅融合 · 农业现代化</p>
+            <nav class="main-nav">
+                <a href="index.html">首页</a>
+                <a href="archive.html">历史简报</a>
+                <a href="about.html">关于</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="briefing-header">
+            <h2>📚 历史简报归档</h2>
+            <p class="briefing-desc">查看往期每日农文旅行业新闻简报</p>
+        </div>
+
+        <div class="archive-list" id="archive-list">
+            <p style="text-align: center; color: var(--text-light); padding: 40px;">正在加载历史简报...</p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>每日农文旅行业新闻简报 | 每日更新</p>
+            <p class="copyright">© 2024 农文旅观察</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const archiveList = document.getElementById('archive-list');
+            
+            // 获取已发布简报列表
+            fetch('published/')
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    const links = Array.from(doc.querySelectorAll('a'));
+                    
+                    const briefings = [];
+                    
+                    links.forEach(link => {
+                        const href = link.getAttribute('href');
+                        if (href && href.match(/briefing_(\d{4})-(\d{2})-(\d{2})\.html/)) {
+                            const match = href.match(/briefing_(\d{4}-\d{2}-\d{2})/);
+                            if (match) {
+                                briefings.push({
+                                    date: match[1],
+                                    href: 'published/' + href
+                                });
+                            }
+                        }
+                    });
+                    
+                    // 按日期降序排序
+                    briefings.sort((a, b) => b.date.localeCompare(a.date));
+                    
+                    if (briefings.length === 0) {
+                        archiveList.innerHTML = `
+                            <div style="text-align: center; padding: 60px 20px; background: var(--bg-card); border-radius: var(--radius);">
+                                <p style="font-size: 3rem; margin-bottom: 16px;">📭</p>
+                                <h3 style="color: var(--text); margin-bottom: 8px;">暂无历史简报</h3>
+                                <p style="color: var(--text-light);">简报将在每日 21:00 生成并发布</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    // 生成年份分组
+                    let currentYear = '';
+                    let html = '';
+                    
+                    briefings.forEach(b => {
+                        const year = b.date.split('-')[0];
+                        if (year !== currentYear) {
+                            if (currentYear) html += '</div>';
+                            currentYear = year;
+                            html += `
+                                <div style="margin-bottom: 24px;">
+                                    <h3 style="color: var(--primary-dark); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--primary);">
+                                        ${year}年
+                                    </h3>
+                            `;
+                        }
+                        
+                        html += `
+                            <div class="archive-item">
+                                <div>
+                                    <div class="date">${b.date}</div>
+                                    <div class="meta">每日农文旅行业新闻简报</div>
+                                </div>
+                                <a href="${b.href}">阅读简报 →</a>
+                            </div>
+                        `;
+                    });
+                    
+                    if (currentYear) html += '</div>';
+                    
+                    archiveList.innerHTML = html;
+                })
+                .catch(() => {
+                    archiveList.innerHTML = `
+                        <div style="text-align: center; padding: 60px 20px; background: var(--bg-card); border-radius: var(--radius);">
+                            <p style="font-size: 3rem; margin-bottom: 16px;">⚠️</p>
+                            <h3 style="color: var(--text); margin-bottom: 8px;">加载失败</h3>
+                            <p style="color: var(--text-light);">无法获取历史简报列表，请稍后重试</p>
+                        </div>
+                    `;
+                });
+        });
+    </script>
+</body>
+</html>

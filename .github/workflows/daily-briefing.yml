@@ -1,0 +1,88 @@
+name: 每日农文旅简报自动生成
+
+on:
+  schedule:
+    # 每天 21:00 UTC+8 (13:00 UTC) 执行
+    - cron: '0 13 * * *'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: '操作类型'
+        required: true
+        default: 'generate'
+        type: choice
+        options:
+          - generate
+          - publish
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  generate-briefing:
+    if: github.event.inputs.action == 'generate' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+      
+    - name: 设置 Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        
+    - name: 安装依赖
+      run: |
+        pip install requests beautifulsoup4
+        
+    - name: 生成简报草稿
+      run: |
+        cd scripts
+        python generate_briefing.py
+      continue-on-error: true
+        
+    - name: 提交草稿
+      run: |
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add drafts/
+        git diff --staged --quiet || git commit -m "自动生成 $(date +%Y-%m-%d) 简报草稿"
+        git push
+      continue-on-error: true
+
+  publish-briefing:
+    if: github.event.inputs.action == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    
+    steps:
+    - name: 检出代码
+      uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+      
+    - name: 设置 Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+        
+    - name: 发布简报
+      run: |
+        cd scripts
+        python publish.py
+      continue-on-error: true
+        
+    - name: 提交发布
+      run: |
+        git config --local user.email "action@github.com"
+        git config --local user.name "GitHub Action"
+        git add published/ drafts/
+        git diff --staged --quiet || git commit -m "发布 $(date +%Y-%m-%d) 简报"
+        git push
+      continue-on-error: true
